@@ -86,6 +86,25 @@ class HandBuilt(unittest.TestCase):
         own["lower"] = own.pop(ap.WAKEUP)
         self.assertEqual(own, dict(a.split.buckets))
 
+    def test_segments_in_time_order(self):
+        # The own view's walk, as drawn by rl_report's timeline; same numbers as above.
+        segs = autopsy(handoff_trace(), [0]).rows[0].autopsy.segments
+        got = [(s.phase, s.t0, s.t1, s.holder, s.label, s.culprit) for s in segs]
+        self.assertEqual(got, [
+            ("recv", 20, 22, S, "blocked:THRECEIVE", None),
+            ("recv", 22, 30, S, "running", None),
+            ("work", 30, 31, W, "blocked:THCONDVAR", None),
+            ("work", 31, 32, W, "higher", (*S, 30)),
+            ("work", 32, 33, W, "switching", None),
+            ("work", 33, 433, W, "higher", (*H, 20)),
+            ("work", 433, 434, W, "switching", None),
+            ("work", 434, 934, W, "running", None),
+            ("reply", 934, 935, C, "blocked:THREPLY", None),
+            ("reply", 935, 936, C, ap.WAKEUP, (*W, 10)),
+            ("reply", 936, 937, C, "switching", None),
+            ("reply", 937, 940, C, "running", None),
+        ])
+
     def test_equal_priority_load(self):
         a = autopsy(handoff_trace(hog_prio=10), [0]).rows[0].autopsy
         self.assertEqual((a.split.buckets["equal"], a.split.buckets["higher"]), (400, 1))
@@ -382,7 +401,24 @@ def check_sums(tc, res):
             tc.assertEqual(v.total(), interval(r), r.label)
             tc.assertEqual(sum(c.by_cause.values()), c.lost, r.label)
             tc.assertEqual(c.lost + v.buckets["running"], interval(r), r.label)
+        check_segments(tc, r)
     return len(done)
+
+
+def check_segments(tc, r):
+    """The timeline segments tile the interval and re-add to the own view's buckets."""
+    segs = r.autopsy.segments
+    tc.assertTrue(segs, r.label)
+    tc.assertEqual(segs[-1].t1 - segs[0].t0, interval(r), r.label)
+    by_label: Counter = Counter()
+    for s, nxt in zip(segs, segs[1:] + [None]):
+        tc.assertLess(s.t0, s.t1, r.label)
+        if nxt is not None:
+            tc.assertEqual(s.t1, nxt.t0, r.label)                     # contiguous
+            tc.assertNotEqual((s.phase, s.holder, s.label, s.culprit),
+                              (nxt.phase, nxt.holder, nxt.label, nxt.culprit), r.label)  # merged
+        by_label[s.label] += s.t1 - s.t0
+    tc.assertEqual(+by_label, +Counter(r.autopsy.own.buckets), r.label)
 
 
 class Invariant(unittest.TestCase):

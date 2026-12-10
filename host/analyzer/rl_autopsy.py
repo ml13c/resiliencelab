@@ -204,6 +204,22 @@ class Cause:
 
 
 @dataclass
+class Segment:
+    """A stretch of one phase with one own-view label: the request's timeline.
+
+    label is the own view's bucket ("running", "blocked:THREPLY", "higher", ...);
+    culprit is the thread charged for a READY stretch (own view), else None.
+    Adjacent stretches with the same phase, holder, label and culprit are merged.
+    """
+    phase: str
+    t0: int
+    t1: int
+    holder: Key | None
+    label: str
+    culprit: Running | None = None
+
+
+@dataclass
 class Attribution:
     split: View = field(default_factory=View)            # READY split across allowed CPUs
     own: View = field(default_factory=View)              # READY charged to the queued-on CPU
@@ -211,6 +227,7 @@ class Attribution:
     holder_prio: dict = field(default_factory=dict)      # phase -> holder priority (last seen)
     cause: Cause | None = None                           # from the own view (primary)
     cause_split: Cause | None = None                     # from the split view (context only)
+    segments: list = field(default_factory=list)         # Segment, in time order (own view)
 
 
 def share_label(run: Running | None, holder_prio: int | None, isr: set[Key]) -> str:
@@ -242,26 +259,38 @@ def attribute(phases: list[tuple[str, int, int, Key | None]], tl: Timeline,
     a = Attribution()
     n = len(cpus)
 
-    def both(label: str, dt: int) -> None:            # time that isn't READY: same in both views
-        a.split.buckets[label] += dt
-        a.own.buckets[label] += dt
+    def seg(name: str, s0: int, s1: int, holder: Key | None, label: str,
+            culprit: Running | None = None) -> None:
+        """Record the own view's label for [s0, s1), merged with the previous stretch."""
+        last = a.segments[-1] if a.segments else None
+        if (last is not None and last.t1 == s0 and (last.phase, last.holder, last.label,
+                                                    last.culprit) == (name, holder, label, culprit)):
+            last.t1 = s1
+        else:
+            a.segments.append(Segment(name, s0, s1, holder, label, culprit))
 
     for name, t0, t1, holder in phases:
         if t1 <= t0:
             continue
+
+        def both(label: str, s0: int, s1: int) -> None:   # not READY: the same in both views
+            a.split.buckets[label] += s1 - s0
+            a.own.buckets[label] += s1 - s0
+            seg(name, s0, s1, holder, label)
+
         if holder is None:
-            both("unknown holder", t1 - t0)
+            both("unknown holder", t0, t1)
             continue
         pts = [t0] + tl.changes(holder, t0, t1) + [t1]
         for s0, s1 in zip(pts, pts[1:]):
             dt = s1 - s0
             st = tl.state_at(holder, s0)
             if st is None:
-                both("unknown", dt)                    # no event for the holder yet
+                both("unknown", s0, s1)                # no event for the holder yet
                 continue
             state, hprio, _ = st
             if state == RUNNING:
-                both("running", dt)
+                both("running", s0, s1)
             elif state == READY:
                 a.ready[name] += dt
                 a.holder_prio[name] = hprio
@@ -278,6 +307,7 @@ def attribute(phases: list[tuple[str, int, int, Key | None]], tl: Timeline,
                 rs = tl.ready_start(holder, s0)
                 if rs is None:
                     _charge(a.own, None, "unknown", Fraction(dt))
+                    seg(name, s0, s1, holder, "unknown")
                     continue
                 t_ready, qc = rs
                 run = on(qc)
@@ -285,8 +315,9 @@ def attribute(phases: list[tuple[str, int, int, Key | None]], tl: Timeline,
                 if label == "lower" and tl.stayed(qc, t_ready, s0):
                     label = WAKEUP          # still the thread that was there at the wake-up
                 _charge(a.own, run, label, Fraction(dt))
+                seg(name, s0, s1, holder, label, run)
             else:
-                both(f"blocked:{state}", dt)
+                both(f"blocked:{state}", s0, s1)
     return a
 
 
