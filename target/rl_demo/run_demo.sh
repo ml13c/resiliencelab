@@ -104,7 +104,9 @@ run_repeat() {
     TXT=0
     mkdir -p $OUT
     df -k /tmp
-    free_kb=$(df -k /tmp 2>/dev/null | awk 'NR == 2 {print $4}')
+    # Last line, column 4 = available KB. QNX's df prints no header line (seen
+    # 2026-11-26: "/dev/hd0t179 19861996 1806736 18055260 10% /data/"); others do.
+    free_kb=$(df -k /tmp 2>/dev/null | awk '{v = $4} END {print v}')
     case "$free_kb" in
         ''|*[!0-9]*) echo "   could not read free space for /tmp; check the df output above" >&2 ;;
         *) if [ "$free_kb" -lt 1048576 ]; then

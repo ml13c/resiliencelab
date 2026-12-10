@@ -54,7 +54,36 @@ def write_run(folder, scenario, rnd, traced, reqs, trace_text=None, **kw):
     return name
 
 
+# Real rl_demo output (Pi 5, 2026-11-26, commit 3cf3eac build): server direct, no hog,
+# untraced, as qnxuser: `rl_demo client 0 5 500 7 2000`. resp - send ~440 us from
+# request 2 on is the timer wake-up offset (see release delay), not waiting.
+REAL_CLIENT_LOG = """\
+client 0: pid 22335540 priority 10, 5 requests, work 500 us, period 7 ms (fixed rate), deadline 2000 us
+req 0:1     send     510.7 us  resp     513.6 us
+req 0:2     send     509.6 us  resp     951.0 us
+req 0:3     send     508.1 us  resp     952.3 us
+req 0:4     send     505.1 us  resp     946.0 us
+req 0:5     send     508.2 us  resp     948.4 us
+timers: TIMER_PRECISE accepted (no effect measured on this image)
+releases skipped (previous request overran its period): 0
+functional: 5/5 correct
+deadline 2000 us: 0/5 late from send, 0/5 late from release (client-measured)
+latency us: min 505.1  median 508.2  max 510.7
+response us (release -> reply): min 513.6  median 948.4  max 952.3
+release delay us (scheduled release -> send, incl. timer tick rounding): median 439.9  max 442.9
+"""
+
+
 class ClientLogParser(unittest.TestCase):
+    def test_real_pi_output(self):
+        warned = []
+        c = rp.parse_client_log(REAL_CLIENT_LOG, warned.append)
+        self.assertEqual(warned, [])
+        self.assertEqual((c.seqs, c.send_us[0], c.resp_us[-1]), ([1, 2, 3, 4, 5], 510.7, 948.4))
+        self.assertEqual((c.late_send, c.late_resp, c.skipped, c.correct, c.count), (0, 0, 0, 5, 5))
+        self.assertEqual((c.deadline_us, c.release_delay_p50), (2000, 439.9))
+        self.assertEqual(rp.percentile(c.resp_us, 50), 948.4)      # matches the client's own median
+
     def test_fields_and_flags(self):
         warned = []
         c = rp.parse_client_log(client_log([(500, 520), (2500, 2600), (600, 2100)], skipped=3),
