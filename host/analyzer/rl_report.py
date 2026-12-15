@@ -323,7 +323,7 @@ def build_html(res: rl.Result, n_details: int = 20) -> str:
     s, a = rl.summarize(res), rl.autopsy_summary(res)
     done = [r for r in res.rows if r.autopsy is not None]
     late = [r for r in done if r.late]
-    name = os.path.splitext(os.path.basename(res.source))[0]
+    name = os.path.basename(rl.trace_stem(res.source))
     parts = [f"<!DOCTYPE html><html lang=en><head><meta charset=utf-8>"
              f'<meta name=viewport content="width=device-width, initial-scale=1">'
              f"<title>Deadline autopsy: {esc(name)}</title><style>{CSS}</style></head><body><main>"
@@ -409,9 +409,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--details", type=int, default=20, metavar="N",
                     help="detail sections for the N slowest late requests (default 20)")
     args = ap.parse_args(argv)
-    out = args.out or os.path.splitext(args.trace)[0] + ".report.html"
+    out = args.out or rl.trace_stem(args.trace) + ".report.html"
     try:
-        with open(args.trace, encoding="utf-8", errors="replace") as f:
+        with rl.open_trace(args.trace) as f:
             res = rl.analyze(f, args.trace)
         rl.run_autopsy(res, *rl.resolve_cpus(args.cpus, args.trace, res.header))
         page = build_html(res, args.details)

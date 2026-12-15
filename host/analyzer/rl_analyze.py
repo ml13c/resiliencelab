@@ -36,6 +36,7 @@ Stdlib only, Python 3.12.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import re
@@ -593,6 +594,20 @@ def _check_request(g: _Group, ctx: _Ctx) -> Row:
     return row
 
 
+def open_trace(path: str):
+    """A traceprinter text file, plain or gzipped (.gz), opened for reading as text."""
+    if path.endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    return open(path, encoding="utf-8", errors="replace")
+
+
+def trace_stem(path: str) -> str:
+    """'x/defect.r01.on.txt.gz' -> 'x/defect.r01.on': where its .meta and outputs go."""
+    if path.endswith(".gz"):
+        path = path[:-3]
+    return os.path.splitext(path)[0]
+
+
 def resolve_cpus(spec: str | None, trace_path: str | None, header: dict[str, str]) -> tuple[list[int], str]:
     """The CPUs the request's threads may run on, and where that came from.
 
@@ -606,7 +621,7 @@ def resolve_cpus(spec: str | None, trace_path: str | None, header: dict[str, str
         raise TraceError("header has no usable TRACE_CPU_NUM; pass --cpus") from None
     source = "--cpus"
     if spec is None and trace_path:
-        meta = os.path.splitext(trace_path)[0] + ".meta"
+        meta = trace_stem(trace_path) + ".meta"
         if os.path.exists(meta):
             with open(meta, encoding="utf-8") as f:
                 kv = dict(ln.split("=", 1) for ln in f.read().splitlines()
@@ -969,7 +984,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="also print one autopsy line per late request")
     args = ap.parse_args(argv)
     try:
-        with open(args.trace, encoding="utf-8", errors="replace") as f:
+        with open_trace(args.trace) as f:
             res = analyze(f, args.trace)
         run_autopsy(res, *resolve_cpus(args.cpus, args.trace, res.header))
     except (OSError, TraceError) as e:

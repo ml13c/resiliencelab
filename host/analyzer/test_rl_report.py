@@ -140,6 +140,29 @@ class Report(unittest.TestCase):
             self.assertEqual(missing, 2)
             self.assertIn("rl_report: error:", err)
 
+    def test_gzipped_trace(self):
+        # Judges without the QNX SDK run on committed .txt.gz files: same result, .meta
+        # found next to it with .gz stripped, output named after the stem.
+        import gzip
+        with tempfile.TemporaryDirectory() as d:
+            trace = os.path.join(d, "t.txt.gz")
+            with gzip.open(trace, "wt", encoding="utf-8") as f:
+                f.write(handoff_trace(deadline=600))
+            with open(os.path.join(d, "t.meta"), "w", encoding="utf-8") as f:
+                f.write("cpus=0\n")
+            old = sys.stdout
+            sys.stdout = io.StringIO()
+            try:
+                code = rp.main([trace])
+            finally:
+                sys.stdout = old
+            self.assertEqual(code, 0)
+            with open(os.path.join(d, "t.report.html"), encoding="utf-8") as f:
+                page = f.read()
+            self.assertIn("Deadline autopsy: t<", page)
+            self.assertIn("from t.meta", page)
+            self.assertIn("1 of 1", page)
+
     def test_capture3_defect_cpu0(self):
         path = CAP3 / "defect_cpu0.txt"
         if not path.exists():
