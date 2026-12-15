@@ -1,0 +1,7 @@
+scenario=defect
+server_mode=handoff
+hog_prio=20
+options=
+cpus=all
+trace=on
+round=2

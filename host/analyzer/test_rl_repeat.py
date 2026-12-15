@@ -208,6 +208,95 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("defect: 2 traced runs but 3 untraced", rp.build(self.d).warnings)
 
 
+REPEAT = Path(__file__).resolve().parents[2] / "traces" / "2026-12-11-repeat"
+SCENARIOS = ("baseline", "control_fifo", "control_rr", "defect", "fixed")
+
+
+class Capture(unittest.TestCase):
+    """Expectations on the real repeat capture (Pi, 2026-12-11; 10 rounds x 5 scenarios
+    x traced/untraced). Thresholds sit below the measured values (in the comments, from
+    repeat.json), so they hold the behaviour without depending on which phase mode a run
+    landed in. The client logs are committed, so the client part always runs; the analyzer
+    part needs round 1's traced .txt files (rebuilt from the committed .kev.gz)."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not REPEAT.exists():
+            raise unittest.SkipTest(f"{REPEAT} missing")
+        cls.client = {}
+        for meta in sorted(REPEAT.glob("*.meta")):
+            m = rp.read_meta(str(meta))
+            warnings = []
+            log = (REPEAT / f"{meta.name[:-5]}.client.log").read_text(encoding="utf-8")
+            cls.client[(m["scenario"], m["trace"] == "on", int(m["round"]))] = (
+                rp.parse_client_log(log, warnings.append), warnings)
+
+    def runs(self, scenario, traced=None):
+        return [c for (s, t, _), (c, _) in self.client.items()
+                if s == scenario and (traced is None or t == traced)]
+
+    def test_complete_and_functional(self):
+        self.assertEqual(set(self.client), {(s, t, r) for s in SCENARIOS for t in (True, False)
+                                            for r in range(1, 11)})
+        for key, (c, warnings) in self.client.items():
+            with self.subTest(run=key):
+                self.assertEqual(warnings, [])
+                self.assertEqual((c.correct, c.count, c.wrong, c.errors), (200, 200, 0, 0))
+
+    def test_late_counts(self):
+        for s in ("baseline", "fixed"):                      # measured: 0 in all 20 runs each
+            self.assertEqual({c.late_resp for c in self.runs(s)}, {0}, s)
+        for s, floor in (("defect", 120),                    # measured 132-200
+                         ("control_fifo", 120),              # measured 134-199
+                         ("control_rr", 100)):               # measured 119-162
+            self.assertGreaterEqual(min(c.late_resp for c in self.runs(s)), floor, s)
+
+    def test_defect_late_counts_follow_skipped_releases(self):
+        # The spread is not noise: late counts sit in three modes, one per number of
+        # skipped releases (22-23, 49-50, 85 measured), in traced and untraced runs alike.
+        modes = {}
+        for c in self.runs("defect"):
+            modes.setdefault(c.skipped, set()).add(c.late_resp)
+        self.assertTrue(set(modes) <= {22, 23, 49, 50, 85}, modes)
+        for skipped, late in modes.items():
+            self.assertLessEqual(max(late) - min(late), 2, (skipped, late))
+
+    def test_tracing_overhead_on_send(self):
+        # The one overhead that clears the run-to-run spread: tracing on adds ~5 us to the
+        # median send latency where the client is not starved (measured +4.9 baseline,
+        # +5.2 fixed, +5.1 control_fifo; on and off ranges disjoint in all three).
+        for s in ("baseline", "fixed", "control_fifo"):
+            on = [rp.percentile(c.send_us, 50) for c in self.runs(s, True)]
+            off = [rp.percentile(c.send_us, 50) for c in self.runs(s, False)]
+            with self.subTest(scenario=s):
+                self.assertGreater(min(on), max(off))
+                self.assertTrue(2 < sorted(on)[5] - sorted(off)[5] < 10)
+
+    def test_round1_traced_causes(self):
+        expect = {"baseline": "none late", "fixed": "none late", "defect": "priority inversion",
+                  "control_fifo": "overload", "control_rr": "overload"}
+        for s, cause in expect.items():
+            name = f"{s}.r01.on"
+            if not (REPEAT / f"{name}.txt").exists():
+                self.skipTest(f"{name}.txt missing (gitignored); gunzip {name}.kev.gz and "
+                              "convert it with traceprinter.exe, see CLAUDE.md")
+            with self.subTest(scenario=s):
+                run = rp.load_run(str(REPEAT), f"{name}.meta")
+                self.assertEqual(run.warnings, [])
+                self.assertEqual(run.dominant, cause)
+                m = run.metrics
+                if s == "defect":                            # measured 150 late, all rule 1
+                    self.assertGreaterEqual(m["late_analyzer"], 120)
+                    self.assertEqual(m["rule1"], m["late_analyzer"])
+                    self.assertGreater(m["dominant_share"], 95)          # measured 99.3
+                    self.assertEqual(run.top_culprit, "rl_demo/rl_hog*@20 higher")
+                else:
+                    self.assertEqual(m["rule1"], 0)
+                if s.startswith("control"):
+                    self.assertGreater(m["dominant_share"], 95)          # measured 99.0-99.4
+                    self.assertEqual(run.top_culprit, "rl_demo/rl_hog*@30 equal")
+
+
 class Fatal(unittest.TestCase):
     def test_no_repeat_runs(self):
         with tempfile.TemporaryDirectory() as d:

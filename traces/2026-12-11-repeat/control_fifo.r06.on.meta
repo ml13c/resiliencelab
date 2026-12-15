@@ -1,0 +1,7 @@
+scenario=control_fifo
+server_mode=inherit
+hog_prio=30
+options=--fifo
+cpus=all
+trace=on
+round=6

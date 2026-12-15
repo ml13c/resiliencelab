@@ -1,0 +1,208 @@
+client 0: pid 12083250 priority 30, 200 requests, work 500 us, period 7 ms (fixed rate), deadline 2000 us
+req 0:1     send     524.3 us  resp     527.7 us
+req 0:2     send    1500.7 us  resp    3354.4 us  LATE(resp)
+req 0:3     send    3998.2 us  resp    4853.5 us  LATE(send)  LATE(resp)
+req 0:4     send    1998.8 us  resp    2853.3 us  LATE(resp)
+req 0:5     send    1504.3 us  resp    2359.8 us  LATE(resp)
+req 0:6     send    2000.3 us  resp    3855.1 us  LATE(send)  LATE(resp)
+req 0:7     send    2001.5 us  resp    2852.8 us  LATE(send)  LATE(resp)
+req 0:8     send     511.3 us  resp    1362.1 us
+req 0:9     send    2987.9 us  resp    3844.4 us  LATE(send)  LATE(resp)
+req 0:10    send    2001.7 us  resp    3855.5 us  LATE(send)  LATE(resp)
+req 0:11    send     510.3 us  resp    1362.3 us
+req 0:12    send    1497.9 us  resp    3349.6 us  LATE(resp)
+req 0:13    send    3999.8 us  resp    4853.2 us  LATE(send)  LATE(resp)
+req 0:14    send    2000.8 us  resp    2854.9 us  LATE(send)  LATE(resp)
+req 0:15    send    1506.0 us  resp    2357.2 us  LATE(resp)
+req 0:16    send    1993.9 us  resp    4844.4 us  LATE(resp)
+req 0:17    send    2000.7 us  resp    3853.0 us  LATE(send)  LATE(resp)
+req 0:18    send     512.7 us  resp    1364.1 us
+req 0:19    send    2499.5 us  resp    4351.0 us  LATE(send)  LATE(resp)
+req 0:20    send    3998.2 us  resp    4850.4 us  LATE(send)  LATE(resp)
+req 0:21    send     512.9 us  resp    1364.2 us
+req 0:22    send    2497.0 us  resp    3349.2 us  LATE(send)  LATE(resp)
+req 0:23    send    1994.9 us  resp    3850.2 us  LATE(resp)
+req 0:24    send    4001.6 us  resp    4853.5 us  LATE(send)  LATE(resp)
+req 0:25    send    1504.1 us  resp    2358.5 us  LATE(resp)
+req 0:26    send    2999.0 us  resp    3853.4 us  LATE(send)  LATE(resp)
+req 0:27    send    1999.5 us  resp    3852.7 us  LATE(resp)
+req 0:28    send     513.3 us  resp    1364.8 us
+req 0:29    send    1993.4 us  resp    3844.4 us  LATE(resp)
+req 0:30    send    3994.7 us  resp    4848.8 us  LATE(send)  LATE(resp)
+req 0:31    send     511.1 us  resp    1361.2 us
+req 0:32    send    2499.5 us  resp    3350.6 us  LATE(send)  LATE(resp)
+req 0:33    send    3990.4 us  resp    5844.4 us  LATE(send)  LATE(resp)
+req 0:34    send    3998.9 us  resp    4852.3 us  LATE(send)  LATE(resp)
+req 0:35    send     510.0 us  resp    2359.5 us  LATE(resp)
+req 0:36    send    4495.9 us  resp    5349.3 us  LATE(send)  LATE(resp)
+req 0:37    send    4498.3 us  resp    8350.9 us  LATE(send)  LATE(resp)
+req 0:38    send     518.5 us  resp    4364.0 us  LATE(resp)
+req 0:39    send    4497.7 us  resp    7350.7 us  LATE(send)  LATE(resp)
+req 0:40    send     515.8 us  resp    3361.1 us  LATE(resp)
+req 0:41    send    4494.8 us  resp    6348.8 us  LATE(send)  LATE(resp)
+req 0:42    send    4001.2 us  resp    4851.8 us  LATE(send)  LATE(resp)
+req 0:43    send     517.0 us  resp    2367.9 us  LATE(resp)
+req 0:44    send    3991.7 us  resp    4844.8 us  LATE(send)  LATE(resp)
+req 0:45    send    3995.9 us  resp    5850.0 us  LATE(send)  LATE(resp)
+req 0:46    send     512.8 us  resp    1365.1 us
+req 0:47    send    2988.8 us  resp    3844.4 us  LATE(send)  LATE(resp)
+req 0:48    send    2001.2 us  resp    3855.8 us  LATE(send)  LATE(resp)
+req 0:49    send     511.3 us  resp    1364.7 us
+req 0:50    send    1497.4 us  resp    3350.9 us  LATE(resp)
+req 0:51    send    1998.9 us  resp    2854.9 us  LATE(resp)
+req 0:52    send    2993.7 us  resp    3853.0 us  LATE(send)  LATE(resp)
+req 0:53    send    1500.6 us  resp    2355.7 us  LATE(resp)
+req 0:54    send    1997.0 us  resp    3853.4 us  LATE(resp)
+req 0:55    send    4001.1 us  resp    4854.4 us  LATE(send)  LATE(resp)
+req 0:56    send     513.0 us  resp    1364.1 us
+req 0:57    send    2990.9 us  resp    3844.7 us  LATE(send)  LATE(resp)
+req 0:58    send    3992.7 us  resp    6844.6 us  LATE(send)  LATE(resp)
+req 0:59    send     512.3 us  resp    1364.3 us
+req 0:60    send    2499.6 us  resp    3350.1 us  LATE(send)  LATE(resp)
+req 0:61    send    1999.2 us  resp    3850.5 us  LATE(resp)
+req 0:62    send    3994.9 us  resp    4850.9 us  LATE(send)  LATE(resp)
+req 0:63    send    1500.4 us  resp    2354.4 us  LATE(resp)
+req 0:64    send    3001.1 us  resp    3854.6 us  LATE(send)  LATE(resp)
+req 0:65    send    3996.6 us  resp    6850.7 us  LATE(send)  LATE(resp)
+req 0:66    send     511.5 us  resp    1363.5 us
+req 0:67    send    2988.3 us  resp    3844.2 us  LATE(send)  LATE(resp)
+req 0:68    send    1999.7 us  resp    3853.8 us  LATE(resp)
+req 0:69    send     511.6 us  resp    1363.4 us
+req 0:70    send    1496.9 us  resp    3351.2 us  LATE(resp)
+req 0:71    send    1999.2 us  resp    2854.0 us  LATE(resp)
+req 0:72    send    3002.1 us  resp    3856.1 us  LATE(send)  LATE(resp)
+req 0:73    send    1507.9 us  resp    2362.9 us  LATE(resp)
+req 0:74    send    1999.1 us  resp    3853.4 us  LATE(resp)
+req 0:75    send    4002.7 us  resp    4854.2 us  LATE(send)  LATE(resp)
+req 0:76    send     513.4 us  resp    1364.8 us
+req 0:77    send    2989.6 us  resp    3844.4 us  LATE(send)  LATE(resp)
+req 0:78    send    1369.3 us  resp    3854.5 us  LATE(resp)
+req 0:79    send     510.9 us  resp    1362.9 us
+req 0:80    send     514.4 us  resp    3359.6 us  LATE(resp)
+req 0:81    send    3989.9 us  resp    5844.1 us  LATE(send)  LATE(resp)
+req 0:82    send    1999.1 us  resp    2854.6 us  LATE(resp)
+req 0:83    send     513.3 us  resp    2359.1 us  LATE(resp)
+req 0:84    send    1996.5 us  resp    2850.0 us  LATE(resp)
+req 0:85    send    3997.3 us  resp    5850.6 us  LATE(send)  LATE(resp)
+req 0:86    send     512.1 us  resp    1363.3 us
+req 0:87    send    2988.2 us  resp    3844.1 us  LATE(send)  LATE(resp)
+req 0:88    send    3002.6 us  resp    3854.2 us  LATE(send)  LATE(resp)
+req 0:89    send     513.1 us  resp    1365.4 us
+req 0:90    send    2497.6 us  resp    3349.1 us  LATE(send)  LATE(resp)
+req 0:91    send    1995.0 us  resp    3850.2 us  LATE(resp)
+req 0:92    send    3999.5 us  resp    4852.6 us  LATE(send)  LATE(resp)
+req 0:93    send    1501.5 us  resp    2355.9 us  LATE(resp)
+req 0:94    send    2997.8 us  resp    3853.0 us  LATE(send)  LATE(resp)
+req 0:95    send    1998.1 us  resp    3853.5 us  LATE(resp)
+req 0:96    send     518.2 us  resp    1370.6 us
+req 0:97    send    1994.4 us  resp    3844.5 us  LATE(resp)
+req 0:98    send    3993.8 us  resp    4849.2 us  LATE(send)  LATE(resp)
+req 0:99    send     512.9 us  resp    1366.6 us
+req 0:100   send    2500.3 us  resp    3349.9 us  LATE(send)  LATE(resp)
+req 0:101   send    1996.4 us  resp    3849.1 us  LATE(resp)
+req 0:102   send    3994.6 us  resp    4850.2 us  LATE(send)  LATE(resp)
+req 0:103   send    1503.3 us  resp    2359.1 us  LATE(resp)
+req 0:104   send    2999.6 us  resp    3853.4 us  LATE(send)  LATE(resp)
+req 0:105   send    1479.1 us  resp    3852.9 us  LATE(resp)
+req 0:106   send     521.5 us  resp    1374.3 us
+req 0:107   send    1495.0 us  resp    4349.4 us  LATE(resp)
+req 0:108   send    3998.4 us  resp    5853.8 us  LATE(send)  LATE(resp)
+req 0:109   send     511.2 us  resp    1363.3 us
+req 0:110   send    1496.3 us  resp    3349.6 us  LATE(resp)
+req 0:111   send    1999.3 us  resp    2856.5 us  LATE(resp)
+req 0:112   send    2999.9 us  resp    3854.8 us  LATE(send)  LATE(resp)
+req 0:113   send    1501.7 us  resp    2356.7 us  LATE(resp)
+req 0:114   send    1993.6 us  resp    2848.9 us  LATE(resp)
+req 0:115   send    2002.8 us  resp    3854.5 us  LATE(send)  LATE(resp)
+req 0:116   send     513.0 us  resp    1364.1 us
+req 0:117   send    2497.8 us  resp    4349.1 us  LATE(send)  LATE(resp)
+req 0:118   send    3997.6 us  resp    4850.6 us  LATE(send)  LATE(resp)
+req 0:119   send     513.3 us  resp    1366.4 us
+req 0:120   send    2499.6 us  resp    3351.0 us  LATE(send)  LATE(resp)
+req 0:121   send    1994.0 us  resp    3850.0 us  LATE(resp)
+req 0:122   send    1997.0 us  resp    2852.1 us  LATE(resp)
+req 0:123   send     514.9 us  resp    2359.9 us  LATE(resp)
+req 0:124   send    2987.7 us  resp    4844.1 us  LATE(send)  LATE(resp)
+req 0:125   send    2001.7 us  resp    2853.8 us  LATE(send)  LATE(resp)
+req 0:126   send     513.5 us  resp    1365.9 us
+req 0:127   send    1994.7 us  resp    2850.7 us  LATE(resp)
+req 0:128   send    3997.8 us  resp    5851.5 us  LATE(send)  LATE(resp)
+req 0:129   send     513.0 us  resp    1363.7 us
+req 0:130   send    1995.2 us  resp    2844.7 us  LATE(resp)
+req 0:131   send    2995.7 us  resp    3848.7 us  LATE(send)  LATE(resp)
+req 0:132   send    2000.3 us  resp    2853.8 us  LATE(send)  LATE(resp)
+req 0:133   send    1497.9 us  resp    2354.3 us  LATE(resp)
+req 0:134   send    1993.6 us  resp    4844.6 us  LATE(resp)
+req 0:135   send    2001.3 us  resp    3853.5 us  LATE(send)  LATE(resp)
+req 0:136   send     511.9 us  resp    1365.7 us
+req 0:137   send    2500.3 us  resp    4350.6 us  LATE(send)  LATE(resp)
+req 0:138   send    3996.2 us  resp    4849.8 us  LATE(send)  LATE(resp)
+req 0:139   send     511.9 us  resp    1364.6 us
+req 0:140   send    2498.8 us  resp    3350.1 us  LATE(send)  LATE(resp)
+req 0:141   send    1995.7 us  resp    3849.6 us  LATE(resp)
+req 0:142   send    4001.4 us  resp    4855.1 us  LATE(send)  LATE(resp)
+req 0:143   send    1504.8 us  resp    2358.4 us  LATE(resp)
+req 0:144   send    3000.2 us  resp    3855.7 us  LATE(send)  LATE(resp)
+req 0:145   send    2001.1 us  resp    3854.4 us  LATE(send)  LATE(resp)
+req 0:146   send     510.7 us  resp    1362.3 us
+req 0:147   send    1994.2 us  resp    3844.5 us  LATE(resp)
+req 0:148   send    3993.1 us  resp    4849.1 us  LATE(send)  LATE(resp)
+req 0:149   send     512.5 us  resp    1362.6 us
+req 0:150   send    2497.3 us  resp    3349.6 us  LATE(send)  LATE(resp)
+req 0:151   send    1997.0 us  resp    3850.9 us  LATE(resp)
+req 0:152   send    3992.6 us  resp    4851.3 us  LATE(send)  LATE(resp)
+req 0:153   send    1505.8 us  resp    2359.2 us  LATE(resp)
+req 0:154   send    2928.5 us  resp    3781.2 us  LATE(send)  LATE(resp)
+req 0:155   send    3999.6 us  resp    6852.4 us  LATE(send)  LATE(resp)
+req 0:156   send     510.3 us  resp    1361.6 us
+req 0:157   send    2989.4 us  resp    3844.3 us  LATE(send)  LATE(resp)
+req 0:158   send    1998.2 us  resp    3854.9 us  LATE(resp)
+req 0:159   send     513.5 us  resp    1364.9 us
+req 0:160   send    1494.5 us  resp    3349.2 us  LATE(resp)
+req 0:161   send    1999.0 us  resp    2853.2 us  LATE(resp)
+req 0:162   send    2998.9 us  resp    3855.2 us  LATE(send)  LATE(resp)
+req 0:163   send    1499.3 us  resp    2353.9 us  LATE(resp)
+req 0:164   send    1998.5 us  resp    3853.2 us  LATE(resp)
+req 0:165   send    4001.9 us  resp    4852.6 us  LATE(send)  LATE(resp)
+req 0:166   send     513.7 us  resp    1365.3 us
+req 0:167   send    2987.8 us  resp    3844.7 us  LATE(send)  LATE(resp)
+req 0:168   send    3993.1 us  resp    6844.4 us  LATE(send)  LATE(resp)
+req 0:169   send     512.8 us  resp    1364.7 us
+req 0:170   send    2500.0 us  resp    3350.7 us  LATE(send)  LATE(resp)
+req 0:171   send    1997.3 us  resp    3849.1 us  LATE(resp)
+req 0:172   send    3997.4 us  resp    4851.1 us  LATE(send)  LATE(resp)
+req 0:173   send    1502.9 us  resp    2356.2 us  LATE(resp)
+req 0:174   send    3001.8 us  resp    3852.8 us  LATE(send)  LATE(resp)
+req 0:175   send    3916.6 us  resp    6769.7 us  LATE(send)  LATE(resp)
+req 0:176   send     515.5 us  resp    1367.9 us
+req 0:177   send    2989.1 us  resp    3844.5 us  LATE(send)  LATE(resp)
+req 0:178   send    1998.2 us  resp    3855.2 us  LATE(resp)
+req 0:179   send     512.9 us  resp    1364.9 us
+req 0:180   send    1494.7 us  resp    3349.5 us  LATE(resp)
+req 0:181   send    1999.4 us  resp    2855.1 us  LATE(resp)
+req 0:182   send    2994.3 us  resp    3852.3 us  LATE(send)  LATE(resp)
+req 0:183   send    1501.9 us  resp    2356.5 us  LATE(resp)
+req 0:184   send    2001.1 us  resp    3854.4 us  LATE(send)  LATE(resp)
+req 0:185   send    4004.5 us  resp    4855.4 us  LATE(send)  LATE(resp)
+req 0:186   send     510.9 us  resp    1362.3 us
+req 0:187   send    2989.7 us  resp    3844.6 us  LATE(send)  LATE(resp)
+req 0:188   send    3992.0 us  resp    6844.5 us  LATE(send)  LATE(resp)
+req 0:189   send     512.0 us  resp    1363.5 us
+req 0:190   send    2499.3 us  resp    3350.3 us  LATE(send)  LATE(resp)
+req 0:191   send    1997.2 us  resp    3849.2 us  LATE(resp)
+req 0:192   send    1996.6 us  resp    2850.9 us  LATE(resp)
+req 0:193   send     522.2 us  resp    2367.3 us  LATE(resp)
+req 0:194   send    1995.7 us  resp    2850.0 us  LATE(resp)
+req 0:195   send    3997.6 us  resp    5850.8 us  LATE(send)  LATE(resp)
+req 0:196   send     513.0 us  resp    1365.5 us
+req 0:197   send    2988.5 us  resp    3844.1 us  LATE(send)  LATE(resp)
+req 0:198   send    3003.0 us  resp    3856.1 us  LATE(send)  LATE(resp)
+req 0:199   send     511.4 us  resp    1362.6 us
+req 0:200   send    2499.5 us  resp    3350.7 us  LATE(send)  LATE(resp)
+timers: TIMER_PRECISE accepted (no effect measured on this image)
+releases skipped (previous request overran its period): 2
+functional: 200/200 correct
+deadline 2000 us: 92/200 late from send, 161/200 late from release (client-measured)
+latency us: min 510.0  median 1999.1  max 4498.3
+response us (release -> reply): min 527.7  median 3844.2  max 8350.9
+release delay us (scheduled release -> send, incl. timer tick rounding): median 854.1  max 3851.9
