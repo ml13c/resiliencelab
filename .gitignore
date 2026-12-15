@@ -7,3 +7,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 traces/**/*.kev
+# rl_report output: only the examples chosen for the README are committed
+/reports/*
+!/reports/defect.html
+!/reports/fixed.html
+!/reports/img/
+# release archives (attached to GitHub Releases, never committed)
+/dist/

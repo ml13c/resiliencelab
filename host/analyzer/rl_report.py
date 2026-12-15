@@ -146,9 +146,8 @@ def treemap_svg(res: rl.Result, items: Counter, width: int = 900, height: int = 
         kids = sorted(((what, t) for (c, what), t in items.items() if c == cause and t > 0),
                       key=lambda kv: -kv[1])
         pad = 2
-        for (what, t), (x, y, w, h) in zip(kids, squarify([float(t) for _, t in kids],
-                                                          cx + pad, cy + pad, cw - 2 * pad,
-                                                          ch - 2 * pad)):
+        rects = squarify([float(t) for _, t in kids], cx + pad, cy + pad, cw - 2 * pad, ch - 2 * pad)
+        for (what, t), (x, y, w, h) in zip(kids, rects):
             tip = (f"{cause}: {what}, {rl.fmt_us(t, res.cps)} us "
                    f"({100 * t / total:.1f}% of lost time)")
             out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(w - 1, 0):.1f}" '
@@ -159,10 +158,13 @@ def treemap_svg(res: rl.Result, items: Counter, width: int = 900, height: int = 
                 out.append(f'<text x="{x + 5:.1f}" y="{y + 15:.1f}" class="tml">{esc(name)}</text>'
                            f'<text x="{x + 5:.1f}" y="{y + 28:.1f}" class="tml dim">'
                            f'{esc(fit(rl.fmt_us(t, res.cps) + " us", w - 8))}</text>')
-        caption = fit(f"{cause} {100 * by_cause[cause] / total:.0f}%", cw - 12, 7.6)
-        if caption and ch > 80:                      # shorter: it would sit on a culprit's label
-            out.append(f'<text x="{cx + cw - 6:.1f}" y="{cy + ch - 7:.1f}" class="tmc" '
-                       f'text-anchor="end">{esc(caption)}</text>')
+        # The cause's caption goes in the bottom-right corner of its largest culprit box,
+        # only if that box can hold it below its own two lines (else it would cover a label).
+        full = f"{cause} {100 * by_cause[cause] / total:.0f}%"
+        bx, by, bw, bh = rects[0]
+        if fit(full, bw - 12, 7.6) == full and bh > 52:
+            out.append(f'<text x="{bx + bw - 7:.1f}" y="{by + bh - 8:.1f}" class="tmc" '
+                       f'text-anchor="end">{esc(full)}</text>')
     out.append("</svg>")
     return "".join(out)
 
@@ -263,8 +265,8 @@ def _top(res: rl.Result, r: rl.Row) -> str:
     top = r.autopsy.own.culprits.most_common(1)
     if not top:
         return "-"
-    (pid, tid, prio, label), t = top[0]
-    return f"{res.timeline.name((pid, tid))}@{prio} ({label}) {rl.fmt_us(t, res.cps)} us"
+    (pid, tid, prio, _), t = top[0]       # the label is relative to the holder: left out here,
+    return f"{res.timeline.name((pid, tid))}@{prio}: {rl.fmt_us(t, res.cps)} us"  # it misled
 
 
 def detail(res: rl.Result, r: rl.Row) -> str:
@@ -349,7 +351,7 @@ def build_html(res: rl.Result, n_details: int = 20) -> str:
             "<h2>Where the late requests' time went</h2>"
             f"<p>Cause per late request: <b>{esc(counts)}</b>"
             + (f" ({esc(rules)})" if rules else "") + ". "
-            f"Lost time in total: {rl.fmt_us(total, res.cps)} us. Each box is lost time "
+            f"Lost time in total: {float(total) / res.cps * 1e3:.1f} ms. Each box is lost time "
             "(response time minus the time the request's threads were running), grouped by "
             "cause and by the thread that ran instead.</p>"
             + legend() + treemap_svg(res, items)
