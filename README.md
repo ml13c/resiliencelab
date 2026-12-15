@@ -181,7 +181,7 @@ python host\analyzer\rl_repeat.py <repeat-folder> --json repeat.json    (spread 
 
 ## How it was built
 
-Built by Marcus for the QNX Global Hackathon 2026, with Claude Code as a coding assistant. Every number in this repository comes from traces captured on the Raspberry Pi 5; none comes from an emulator.
+Every number in this repository comes from traces captured on the Raspberry Pi 5 running QNX; none comes from an emulator.
 
 ## License
 
