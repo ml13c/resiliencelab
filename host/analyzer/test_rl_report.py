@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rl_analyze as rl  # noqa: E402
 import rl_report as rp  # noqa: E402
-from test_rl_autopsy import CAP3, H, START, autopsy, handoff_trace  # noqa: E402
+from test_rl_autopsy import CAP3, H, REPO, START, autopsy, handoff_trace  # noqa: E402
 
 
 class Squarify(unittest.TestCase):
@@ -163,10 +163,31 @@ class Report(unittest.TestCase):
             self.assertIn("from t.meta", page)
             self.assertIn("1 of 1", page)
 
+    def test_committed_examples(self):
+        # The three example runs shipped on main (Pi, 2026-12-11, round 1, traced), so a
+        # fresh download tests real data. Measured values; see the repeat NOTES.md.
+        folder = REPO / "traces" / "2026-12-11-repeat"
+        expect = {"defect": (150, "priority inversion", 150),
+                  "fixed": (0, None, 0),
+                  "control_fifo": (174, "overload", 0)}
+        for scenario, (late, cause, rule1) in expect.items():
+            path = str(folder / f"{scenario}.r01.on.txt.gz")
+            with self.subTest(scenario=scenario):
+                with rl.open_trace(path) as f:
+                    res = rl.analyze(f, path)
+                rl.run_autopsy(res, *rl.resolve_cpus(None, path, res.header))
+                self.assertEqual(res.warnings, [])
+                s, a = rl.summarize(res), rl.autopsy_summary(res)
+                self.assertEqual((s["late"], s["judged"]), (late, 200))
+                self.assertEqual(sum(a["rules"].values()), rule1)
+                if cause:
+                    self.assertEqual(dict(a["causes"]), {cause: late})
+
     def test_capture3_defect_cpu0(self):
         path = CAP3 / "defect_cpu0.txt"
         if not path.exists():
-            self.skipTest(f"{path} missing (gitignored); see CLAUDE.md")
+            self.skipTest(f"{path.name} missing (raw data not in this checkout: see tag "
+                          "v0.4-repeatability, traces/2026-11-14-demo-precise)")
         with open(path, encoding="utf-8", errors="replace") as f:
             res = rl.analyze(f, str(path))
         rl.run_autopsy(res, *rl.resolve_cpus(None, str(path), res.header))

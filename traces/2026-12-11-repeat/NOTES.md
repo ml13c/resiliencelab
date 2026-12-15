@@ -27,18 +27,18 @@ Each round runs every scenario twice: once traced (`.on`) and once untraced (`.o
   - The client's TraceEvent marker calls are made in both.
   - The sleeps are kept the same, so the hogs have run equally long before the client starts.
 
-**Files:**
-- every run: `.meta`, `.client.log`, `.server.log`, `.hog.log` (not baseline);
-- traced runs only: `.tracelogger.log` (all empty);
+**Files on `main` (kept small for download):**
 - `repeat.json`: every run's metrics and the group summaries (`resiliencelab.repeat/0`).
+- Three example runs from round 1, traced, as traceprinter text (`.txt.gz`) with their `.meta`: `defect`, `fixed` and `control_fifo`. The analyzer reads them directly.
 
-**Traces:**
-- Round 1's five traced traces are committed as `*.r01.on.kev.gz`.
-- All 50 `.kev` files go in an archive on the GitHub Release of tag v0.4-repeatability.
-- `.kev` and `.txt` are gitignored. To rebuild a `.txt` on Windows:
-  `traceprinter.exe -f <name>.kev > <name>.txt`, after `gzip -dk <name>.kev.gz`.
+**Full raw data, at tag v0.4-repeatability** (this folder at that tag):
+- every run: `.meta`, `.client.log`, `.server.log`, `.hog.log` (not baseline);
+- traced runs: `.tracelogger.log` (all empty);
+- round 1's five traced traces as `*.r01.on.kev.gz`.
 
-**Reproduce the tables** (after converting all 50 traces, about 65 s):
+All 50 `.kev` files are kept outside git, for an archive on a GitHub Release. To rebuild a `.txt` on Windows: `gzip -dk <name>.kev.gz`, then `traceprinter.exe -f <name>.kev > <name>.txt`.
+
+**Reproduce the tables** (needs all 50 traces converted, about 65 s):
 `python host\analyzer\rl_repeat.py traces\2026-12-11-repeat --json traces\2026-12-11-repeat\repeat.json`
 
 ## Results
@@ -107,4 +107,4 @@ Each cell is the median [min–max] across 10 runs. All 100 runs: 200/200 replie
 
 ## Reports
 `reports/*.html` in the repo root are `rl_report.py` reports on round 1's traced runs, for example:
-`python host\analyzer\rl_report.py traces\2026-12-11-repeat\defect.r01.on.txt -o reports\defect.html`
+`python host\analyzer\rl_report.py traces\2026-12-11-repeat\defect.r01.on.txt.gz -o reports\defect.html`

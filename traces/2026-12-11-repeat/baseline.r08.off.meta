@@ -1,7 +1,0 @@
-scenario=baseline
-server_mode=handoff
-hog_prio=0
-options=
-cpus=all
-trace=off
-round=8

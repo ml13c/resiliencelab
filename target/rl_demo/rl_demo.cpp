@@ -414,7 +414,8 @@ static int run_client(uint32_t index, uint32_t count, uint32_t work_us, uint32_t
 //   core must be busy with something above it: one hog thread on a 4-core Pi
 //   leaves 3 cores free. (This used to say QNX schedules by strict priority across
 //   ALL cores. That is only a hypothesis, and QNX 8's docs contradict it: a thread
-//   made ready on CPU A displaces only lower-priority work on CPU A. See CLAUDE.md.)
+//   made ready on CPU A displaces only lower-priority work on CPU A. See the QNX 8.0
+//   Programmer's Guide, "Thread displacement on multicore systems".)
 //   With --cpu everything shares one core, so one hog thread is enough.
 // - Duty-cycled (busy, then sleep). A hog that never sleeps would starve the
 //   prio-10 worker forever, and requests would hang instead of being late.

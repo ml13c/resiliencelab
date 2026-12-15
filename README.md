@@ -10,6 +10,14 @@ It charges every microsecond to what that thread was doing: running, blocked, or
 
 Everything below was measured on a Raspberry Pi 5 running QNX 8.0.
 
+**Quick start: no Pi and no QNX SDK needed, only Python 3.12 (standard library).** From the repository root (`python3` on macOS/Linux):
+
+```
+python host/analyzer/rl_report.py traces/2026-12-11-repeat/defect.r01.on.txt.gz -o defect.html
+```
+
+Then open `defect.html` in a browser. More commands are in [Try it](#try-it-without-a-pi-or-the-qnx-sdk).
+
 ![Deadline autopsy of the defect scenario: 150 of 200 requests late, 99.3% of the lost time is priority inversion behind four priority-20 CPU hogs](reports/img/defect-summary.png)
 
 ## The bug it finds
@@ -89,10 +97,11 @@ Deadlines are judged from each request's **release**: when the periodic client s
 
 ## Try it without a Pi or the QNX SDK
 
-You need only Python 3.12 (standard library). Two traced runs are committed as traceprinter text, gzipped:
+You need only Python 3.12 (standard library). Three traced runs from the Pi are included as traceprinter text, gzipped: `defect`, `fixed` and `control_fifo`.
 
 ```
 python host/analyzer/rl_report.py traces/2026-12-11-repeat/defect.r01.on.txt.gz -o defect.html
+python host/analyzer/rl_report.py traces/2026-12-11-repeat/control_fifo.r01.on.txt.gz -o control.html
 python host/analyzer/rl_analyze.py traces/2026-12-11-repeat/defect.r01.on.txt.gz --autopsy
 python host/analyzer/rl_analyze.py traces/2026-12-11-repeat/fixed.r01.on.txt.gz
 python -m unittest discover -s host/analyzer -v
@@ -103,7 +112,7 @@ python -m unittest discover -s host/analyzer -v
   - with `--autopsy`, one cause line per late request;
   - with `--json out.json`, machine-readable output.
 - Exit codes: 0 analyzed cleanly, 1 analyzed with warnings, 2 could not analyze. A run with late requests still exits 0. Failing CI on late requests is not built yet.
-- Tests: on a fresh clone, 14 of the 98 skip with a message because they need gitignored trace text. The raw `.kev` files from round 1 are committed as `.kev.gz`.
+- Tests: the suite includes expectations on the three included Pi runs. Tests that need the full raw data set skip with a message saying where to get it.
 
 ## Run it on QNX 8.0 (Raspberry Pi 5)
 
@@ -150,11 +159,13 @@ python host\analyzer\rl_repeat.py <repeat-folder> --json repeat.json    (spread 
 |---|---|
 | [host/analyzer/](host/analyzer/) | `rl_analyze.py` (parser, per-request table, JSON), `rl_autopsy.py` (time attribution, causes), `rl_report.py` (HTML), `rl_repeat.py` (spread across runs and tracing overhead), tests |
 | [target/rl_demo/](target/rl_demo/) | the demo workload (client, server in handoff / inherit / direct mode, CPU hogs) and `run_demo.sh` |
-| [target/ipc_probe/](target/ipc_probe/) | the first feasibility probe: is everything needed actually in a QNX 8 trace? |
-| [traces/](traces/) | every experiment in a dated folder with a `NOTES.md`; representative traces as `.kev.gz` |
+| [traces/2026-12-11-repeat/](traces/2026-12-11-repeat/) | the repeatability experiment: `NOTES.md` (method and results), `repeat.json` (every run's numbers), and three example runs |
 | [reports/](reports/) | the two example reports and the screenshots above |
 
-The full set of 50 raw traces from the repeatability runs is attached to the [v0.4-repeatability release](https://github.com/ml13c/resiliencelab/releases/tag/v0.4-repeatability).
+**Raw data.** To keep the download small, `main` carries only the three example runs. The complete raw data stays in the repository at tag [v0.4-repeatability](https://github.com/ml13c/resiliencelab/tree/v0.4-repeatability/traces). It includes:
+- all 100 repeatability runs (logs, metadata, round 1's `.kev` traces);
+- the earlier captures, each with its `NOTES.md`;
+- the feasibility probe used to check that a QNX 8 trace holds everything needed.
 
 ## Limits, stated plainly
 

@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rl_analyze as rl  # noqa: E402
 import rl_autopsy as ap  # noqa: E402
-from test_rl_analyze import HEADER, START, PROBE, REPO, ev, mark, th, run_main  # noqa: E402
+from test_rl_analyze import HEADER, START, PROBE, RAW, REPO, ev, mark, th, run_main  # noqa: E402
 
 C, S, W, H, K = (100, 1), (200, 1), (200, 2), (300, 1), (1, 6)   # client, server, worker, hog, ISR
 
@@ -438,7 +438,7 @@ class Invariant(unittest.TestCase):
                 checked += self.check(res)
         self.assertGreater(checked, 200)          # the generator really produced requests
 
-    @unittest.skipUnless(PROBE.exists(), f"{PROBE} missing (gitignored); see CLAUDE.md")
+    @unittest.skipUnless(PROBE.exists(), f"{PROBE.name} missing ({RAW})")
     def test_kill_check_trace(self):
         with open(PROBE, encoding="utf-8", errors="replace") as f:
             res = rl.analyze(f, str(PROBE))
@@ -466,8 +466,8 @@ class Captures(unittest.TestCase):
     def load(self, folder, scenario):
         path = folder / f"{scenario}.txt"
         if not path.exists():
-            self.skipTest(f"{path} missing (gitignored); rebuild it from {scenario}.kev "
-                          f"with traceprinter.exe, see CLAUDE.md")
+            self.skipTest(f"{path.name} missing ({RAW}; convert {scenario}.kev.gz "
+                          f"with traceprinter)")
         res = capture(path)
         self.assertEqual(res.warnings, [])
         self.assertEqual(check_sums(self, res), 200)
@@ -478,7 +478,7 @@ class Captures(unittest.TestCase):
         # waited ~88 us behind the SD-card driver at 50, which served tracelogger's
         # writes. Own view: higher-priority load. Split view: the three prio-20 hogs
         # on the other cores dominate, so there it is "not migrated" (documented QNX
-        # behaviour, see CLAUDE.md).
+        # behaviour, QNX 8.0 Programmer's Guide, thread displacement).
         res = self.load(CAP1, "fixed")
         r = max((r for r in res.rows if r.autopsy), key=interval)
         a = r.autopsy

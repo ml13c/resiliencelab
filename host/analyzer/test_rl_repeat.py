@@ -221,8 +221,10 @@ class Capture(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        if not REPEAT.exists():
-            raise unittest.SkipTest(f"{REPEAT} missing")
+        if not (REPEAT / "defect.r10.off.client.log").exists():
+            raise unittest.SkipTest(
+                "the full repeat capture (100 runs) is not in this checkout; it is at tag "
+                "v0.4-repeatability (traces/2026-12-11-repeat)")
         cls.client = {}
         for meta in sorted(REPEAT.glob("*.meta")):
             m = rp.read_meta(str(meta))
@@ -278,8 +280,8 @@ class Capture(unittest.TestCase):
         for s, cause in expect.items():
             name = f"{s}.r01.on"
             if not (REPEAT / f"{name}.txt").exists():
-                self.skipTest(f"{name}.txt missing (gitignored); gunzip {name}.kev.gz and "
-                              "convert it with traceprinter.exe, see CLAUDE.md")
+                self.skipTest(f"{name}.txt missing; gunzip {name}.kev.gz (tag "
+                              "v0.4-repeatability) and convert it with traceprinter")
             with self.subTest(scenario=s):
                 run = rp.load_run(str(REPEAT), f"{name}.meta")
                 self.assertEqual(run.warnings, [])

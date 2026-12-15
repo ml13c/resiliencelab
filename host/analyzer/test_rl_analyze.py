@@ -2,7 +2,7 @@
 
 Two kinds of test:
 - Regression: the real kill-check trace (Pi 5, 2026-11-10). The expected values
-  are the measured request-1 numbers recorded in CLAUDE.md and the trace's NOTES.md.
+  are the measured request-1 numbers recorded in the trace's NOTES.md.
 - Synthetic: a few hand-written trace lines in the real traceprinter format, used
   only to exercise parser logic. They are NOT measurements.
 """
@@ -21,12 +21,12 @@ import rl_analyze as rl  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 PROBE = REPO / "traces" / "2026-11-10-killcheck" / "probe.txt"
+RAW = "raw data not in this checkout: see tag v0.4-repeatability, traces/"
 
 
 @unittest.skipUnless(PROBE.exists(),
-                     f"{PROBE} missing (traces/**/*.txt is gitignored). Regenerate it from "
-                     f"probe.kev with traceprinter -f probe.kev > probe.txt (Pi or host "
-                     f"traceprinter.exe; see CLAUDE.md gotchas)")
+                     f"{PROBE.name} missing ({RAW}2026-11-10-killcheck; convert probe.kev "
+                     f"with traceprinter -f probe.kev > probe.txt)")
 class KillCheckRegression(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -48,7 +48,7 @@ class KillCheckRegression(unittest.TestCase):
         r = self.res.rows[0]
         # Exact ticks at 54 MHz.
         self.assertEqual((r.recv, r.work, r.reply, r.total), (644, 27058, 235, 27937))
-        # The values recorded in CLAUDE.md, at 0.1 us resolution.
+        # The values recorded in the kill-check NOTES.md, at 0.1 us resolution.
         got = [rl.fmt_us(x, self.res.cps) for x in (r.recv, r.work, r.reply, r.total)]
         self.assertEqual(got, ["11.9", "501.1", "4.4", "517.4"])
 
